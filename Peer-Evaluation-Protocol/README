@@ -1,0 +1,200 @@
+# Academic Review Incentive Protocol
+A decentralized smart contract built on the Stacks blockchain that creates a transparent peer review ecosystem for academic publications with automated incentive distribution based on review quality.
+
+##  Overview
+The Academic Review Incentive Protocol revolutionizes academic peer review by implementing a blockchain-based system that:
+- Ensures transparent and immutable review processes
+- Provides automated compensation for quality reviews
+- Builds reviewer reputation through verifiable metrics
+- Eliminates traditional publishing bottlenecks
+- Creates economic incentives for thorough peer review
+
+##  Key Features
+###  Decentralized Governance
+- **Transparent Operations**: All review assignments and evaluations recorded on-chain
+- **Administrative Controls**: Protocol administrator can manage reviewer accounts and funding
+- **Immutable Records**: Permanent record of all academic contributions and reviews
+
+###  Economic Incentives
+- **Base Compensation**: 1 STX for completed reviews
+- **Quality Bonuses**: Additional 0.5 STX for high-quality reviews (rating ≥ 4/5)
+- **Thoroughness Rewards**: Extra 0.25 STX for comprehensive evaluations
+- **Reputation Building**: Earn reputation points for each completed review
+
+###  Academic Management
+- **Manuscript Submission**: Authors can submit papers with metadata and content hashes
+- **Reviewer Assignment**: Administrators assign qualified reviewers to manuscripts
+- **Review Evaluation**: Multi-dimensional rating system (quality + thoroughness)
+- **Status Tracking**: Real-time manuscript status updates throughout the review process
+
+##  Getting Started
+### Prerequisites
+- Stacks wallet with STX tokens
+- Basic understanding of smart contract interactions
+- Academic credentials for reviewer registration
+
+### Contract Deployment
+The contract is deployed on the Stacks blockchain. To interact with it, you'll need the contract identifier.
+
+##  Core Functions
+### For Authors
+
+#### Submit Manuscript
+```clarity
+(submit-manuscript-for-review 
+  "Your Paper Title" 
+  0x[content-hash] 
+  3 
+  "Computer Science")
+```
+- **Parameters**: title, content hash, requested reviewers, research field
+- **Returns**: Manuscript ID for tracking
+
+### For Reviewers
+#### Register as Reviewer
+```clarity
+(register-as-peer-reviewer "Machine Learning")
+```
+- **Parameters**: Academic specialization field
+- **Requirements**: Valid specialization (≤50 characters)
+
+#### Submit Review
+```clarity
+(submit-peer-review-evaluation 
+  manuscript-id 
+  4 
+  0x[review-hash] 
+  5)
+```
+- **Parameters**: manuscript ID, quality rating (1-5), review content hash, thoroughness rating
+- **Compensation**: Base + quality bonus + thoroughness bonus
+
+#### Claim Compensation
+```clarity
+(claim-review-compensation manuscript-id)
+```
+- **Requirements**: Review must be completed and manuscript review cycle finished
+- **Returns**: Total compensation amount transferred
+
+### For Administrators
+#### Fund Protocol
+```clarity
+(deposit-protocol-funds 10000000)
+```
+- **Purpose**: Add STX to protocol treasury for reviewer compensation
+- **Access**: Protocol administrator only
+
+#### Assign Reviewers
+```clarity
+(assign-reviewer-to-manuscript manuscript-id reviewer-principal)
+```
+- **Validation**: Ensures no conflicts of interest and reviewer qualification
+
+##  Protocol Economics
+### Compensation Structure
+| Review Quality | Base Reward | Quality Bonus | Thoroughness Bonus | Total Possible |
+|---------------|-------------|---------------|-------------------|----------------|
+| Standard (1-3/5) | 1 STX | 0 STX | 0-0.25 STX | 1-1.25 STX |
+| High (4-5/5) | 1 STX | 0.5 STX | 0-0.25 STX | 1.5-1.75 STX |
+
+### Reputation System
+- **Base Points**: 10 points per completed review
+- **Bonus Points**: 5 additional points when claiming compensation
+- **Benefits**: Higher reputation may influence future assignment priorities
+
+##  Manuscript Lifecycle
+
+```mermaid
+graph TD
+    A[Author Submits] --> B[Awaiting Assignment]
+    B --> C[Admin Assigns Reviewers]
+    C --> D[Under Peer Review]
+    D --> E[Reviews Submitted]
+    E --> F[Review Complete]
+    F --> G[Reviewers Claim Compensation]
+    B --> H[Rejected by Admin]
+```
+
+### Status Codes
+- `0`: Awaiting Assignment
+- `1`: Under Peer Review
+- `2`: Review Complete
+- `3`: Rejected by Admin
+
+##  Query Functions
+### Get Reviewer Profile
+```clarity
+(get-reviewer-profile reviewer-address)
+```
+Returns: reputation score, completed reviews, registration date, status, specialization
+
+### Get Manuscript Details
+```clarity
+(get-manuscript-details manuscript-id)
+```
+Returns: author, title, status, review progress, ratings
+
+### Check Protocol Statistics
+```clarity
+(get-protocol-statistics)
+```
+Returns: total manuscripts, reviewers, treasury balance, compensation distributed
+
+### Calculate Compensation
+```clarity
+(calculate-potential-compensation quality-rating thoroughness-rating)
+```
+Preview potential earnings based on review quality
+
+##  Configuration
+### Time Constraints
+- **Review Period**: ~1 week (1008 blocks at 10min/block)
+- **Assignment Expiry**: Matches manuscript deadline
+
+### Review Limits
+- **Minimum Reviewers**: 2 per manuscript
+- **Maximum Reviewers**: 10 per manuscript
+- **Rating Scale**: 1-5 for both quality and thoroughness
+
+### Validation Rules
+- Authors cannot review their own manuscripts
+- Reviewers must be registered and active
+- Reviews cannot be submitted after deadline
+- Compensation can only be claimed once per review
+
+##  Security Features
+### Access Controls
+- **Administrative Functions**: Restricted to protocol administrator
+- **Reviewer Registration**: Open but validated
+- **Review Submission**: Only assigned reviewers
+- **Compensation Claims**: Only eligible reviewers
+
+### Data Integrity
+- **Content Hashing**: SHA-256 hashes ensure content immutability
+- **Principal Validation**: Prevents zero-address interactions
+- **Parameter Validation**: Comprehensive input sanitization
+- **State Consistency**: Atomic operations prevent partial updates
+
+##  Error Handling
+The contract includes comprehensive error handling with descriptive error codes:
+
+- `ERR-UNAUTHORIZED-ACCESS (100)`: Permission denied
+- `ERR-RESOURCE-NOT-FOUND (101)`: Manuscript/reviewer not found
+- `ERR-DUPLICATE-ENTRY-EXISTS (102)`: Already registered/assigned
+- `ERR-INVALID-PARAMETERS (103)`: Invalid input values
+- `ERR-INSUFFICIENT-CONTRACT-BALANCE (104)`: Not enough funds
+- `ERR-REVIEW-ALREADY-COMPLETED (105)`: Review already submitted
+- `ERR-SUBMISSION-DEADLINE-EXPIRED (106)`: Past deadline
+- And more...
+
+##  Event Logging
+All major actions emit structured events for transparency:
+```clarity
+{
+  event-type: "manuscript-submitted-for-review",
+  description: "New academic manuscript submitted to protocol",
+  participant: author-principal,
+  block-timestamp: current-block,
+  contract-version: "v1.0"
+}
+```
